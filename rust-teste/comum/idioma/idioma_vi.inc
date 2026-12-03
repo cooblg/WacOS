@@ -256,3 +256,5 @@
 { L"Temperatura da CPU", L"Nhiệt độ CPU" },
 { L"Temperatura da GPU", L"Nhiệt độ GPU" },
 { L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Nhiệt độ: GPU lấy từ trình điều khiển NVIDIA. CPU lấy từ LibreHardwareMonitor hoặc OpenHardwareMonitor nếu đang chạy; nếu không, từ vùng nhiệt của Windows, không phải bo mạch chủ nào cũng cung cấp." },
+{ L"Conectando…", L"Đang kết nối…" },
+{ L"Desconectando…", L"Đang ngắt kết nối…" },

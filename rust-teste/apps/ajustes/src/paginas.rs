@@ -409,6 +409,15 @@ pub fn wifi() -> Page {
 }
 
 // ================= Bluetooth
+/// dispositivos Bluetooth conectando (true) ou desconectando (false) agora
+static BT_OCUPADO: std::sync::Mutex<Vec<(u64, bool)>> = std::sync::Mutex::new(Vec::new());
+fn bt_ocupado(addr: u64) -> Option<bool> {
+    BT_OCUPADO.lock().unwrap().iter().find(|x| x.0 == addr).map(|x| x.1)
+}
+/// o botão Conectar/Desconectar, à esquerda do (i)
+fn bt_botao(con: bool, rr: RectF) -> RectF {
+    crate::button_rect(&tr(if con { "Desconectar" } else { "Conectar" }), rr.right - 44.0, (rr.top + rr.bottom) / 2.0)
+}
 pub fn bluetooth() -> Page {
     let mut p = Page::default();
     let st = sys::radio_state(sys::RADIO_BT);
@@ -430,8 +439,10 @@ pub fn bluetooth() -> Page {
     }
     let mut mine = g(vec![], "Meus Dispositivos", "");
     for d in sys::bluetooth_devices() {
-        // ícone pelo tipo (classe Bluetooth: periférico = mouse/teclado, áudio = fone), nome e o estado embaixo, (i) à direita
+        // ícone pelo tipo (classe Bluetooth: periférico = mouse/teclado, áudio = fone), nome e o estado embaixo; fones e
+        // caixas de som têm o botão Conectar/Desconectar (comum::bluetooth); o (i) à direita abre os ajustes do Windows
         let (nm, con, cls, addr) = (d.name.clone(), d.connected, d.cls, d.addr);
+        let audio = addr != 0 && comum::bluetooth::eh_audio(addr);
         let r = custom(52.0, move |c, rr| unsafe {
             let (major, minor) = ((cls >> 8) & 0x1F, (cls >> 2) & 0x3F);
             let gl = match major {
@@ -446,26 +457,53 @@ pub fn bluetooth() -> Page {
                 2 => 0xE8EA,
                 _ => 0xE702,
             };
-            text(c, &g1(gl), rf(rr.left + 10.0, rr.top, rr.left + 36.0, rr.bottom), &c.glyph, c.text2);
-            text(c, &nm, rf(rr.left + 46.0, rr.top + 7.0, rr.right - 50.0, rr.top + 27.0), &c.body, c.text);
-            text(c, if con { "Conectado" } else { "Não Conectado" }, rf(rr.left + 46.0, rr.top + 27.0, rr.right - 50.0, rr.top + 45.0), &c.note, c.text2);
+            let ocupado = bt_ocupado(addr);
+            let estado = match ocupado {
+                Some(true) => "Conectando…",
+                Some(false) => "Desconectando…",
+                None if con => "Conectado",
+                None => "Não Conectado",
+            };
             let (cx, cy) = (rr.right - 22.0, (rr.top + rr.bottom) / 2.0);
+            let mut fim_txt = rr.right - 50.0;
+            if audio {
+                let b = bt_botao(con, rr);
+                crate::draw_button(c, b, if con { "Desconectar" } else { "Conectar" }, ocupado.is_none(), false);
+                fim_txt = b.left - 10.0;
+            }
+            text(c, &g1(gl), rf(rr.left + 10.0, rr.top, rr.left + 36.0, rr.bottom), &c.glyph, c.text2);
+            text(c, &nm, rf(rr.left + 46.0, rr.top + 7.0, fim_txt, rr.top + 27.0), &c.body, c.text);
+            // conectado em destaque, para separar do resto da lista
+            let cor_estado = if con && ocupado.is_none() { c.accent } else { c.text2 };
+            text(c, estado, rf(rr.left + 46.0, rr.top + 27.0, fim_txt, rr.top + 45.0), &c.note, cor_estado);
             c.br.SetColor(&c.text2);
             c.rt.DrawEllipse(&ell(pt(cx, cy), 9.0, 9.0), &c.br, 1.2, None);
             text(c, "i", rf(cx - 9.0, cy - 9.0, cx + 9.0, cy + 9.0), &c.center, c.text2);
         });
-        // o (i) abre os ajustes do Windows; o resto da linha conecta ou desconecta, como no Mac: fones e caixas de som
-        // pelo driver de áudio Bluetooth do Windows (comum::bluetooth); os outros aparelhos abrem os ajustes, como antes
         mine.rows.push(on_click_at(r, move |p, rr| {
-            if p.x >= rr.right - 44.0 || addr == 0 || sys::radio_state(sys::RADIO_BT) != 1 {
+            if p.x >= rr.right - 44.0 || !audio || sys::radio_state(sys::RADIO_BT) != 1 {
                 open_uri("ms-settings:bluetooth");
                 return;
             }
+            if bt_ocupado(addr).is_some() {
+                return;
+            }
+            BT_OCUPADO.lock().unwrap().push((addr, !con));
+            crate::redraw();
             std::thread::spawn(move || {
-                if comum::bluetooth::conectar(addr, !con) {
-                    std::thread::sleep(std::time::Duration::from_secs(4)); // a conexão leva uns segundos
-                    crate::rebuild(); // a lista relida mostra o novo estado
-                } else {
+                let ok = comum::bluetooth::conectar(addr, !con);
+                if ok {
+                    // o Windows leva uns segundos para conectar; espera o estado mudar (até 12 s)
+                    for _ in 0..24 {
+                        std::thread::sleep(std::time::Duration::from_millis(500));
+                        if sys::bluetooth_devices().iter().any(|d| d.addr == addr && d.connected == !con) {
+                            break;
+                        }
+                    }
+                }
+                BT_OCUPADO.lock().unwrap().retain(|x| x.0 != addr);
+                crate::rebuild(); // a lista relida mostra o novo estado
+                if !ok {
                     crate::na_interface(Box::new(|| open_uri("ms-settings:bluetooth")));
                 }
             });

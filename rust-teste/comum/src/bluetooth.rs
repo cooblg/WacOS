@@ -79,3 +79,41 @@ pub fn eh_audio(endereco: u64) -> bool {
         !filtros(&en, endereco).is_empty()
     }
 }
+
+/// um aparelho emparelhado: endereço, nome e se está conectado agora
+#[derive(Clone)]
+pub struct Pareado {
+    pub endereco: u64,
+    pub nome: String,
+    pub conectado: bool,
+}
+/// os aparelhos emparelhados, lidos na hora (rápido: só a lista do Windows, sem bateria), os conectados primeiro
+pub fn pareados() -> Vec<Pareado> {
+    use windows::Win32::Devices::Bluetooth::*;
+    use windows::Win32::Foundation::TRUE;
+    let mut r = Vec::new();
+    unsafe {
+        let sp = BLUETOOTH_DEVICE_SEARCH_PARAMS {
+            dwSize: std::mem::size_of::<BLUETOOTH_DEVICE_SEARCH_PARAMS>() as u32,
+            fReturnAuthenticated: TRUE,
+            fReturnRemembered: TRUE,
+            fReturnConnected: TRUE,
+            ..Default::default()
+        };
+        let mut di = BLUETOOTH_DEVICE_INFO { dwSize: std::mem::size_of::<BLUETOOTH_DEVICE_INFO>() as u32, ..Default::default() };
+        if let Ok(f) = BluetoothFindFirstDevice(&sp, &mut di) {
+            loop {
+                if di.fRemembered.as_bool() || di.fAuthenticated.as_bool() {
+                    r.push(Pareado { endereco: di.Address.Anonymous.ullLong, nome: crate::util::from_w(&di.szName), conectado: di.fConnected.as_bool() });
+                }
+                di.dwSize = std::mem::size_of::<BLUETOOTH_DEVICE_INFO>() as u32;
+                if BluetoothFindNextDevice(f, &mut di).is_err() {
+                    break;
+                }
+            }
+            let _ = BluetoothFindDeviceClose(f);
+        }
+    }
+    r.sort_by(|a, b| b.conectado.cmp(&a.conectado));
+    r
+}
