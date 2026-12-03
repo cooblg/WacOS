@@ -16,6 +16,7 @@ pub mod barravideo;
 pub mod campo;
 pub mod app2d;
 pub mod barramac;
+pub mod bluetooth; // conectar/desconectar fones e caixas de som pelo nome
 pub mod cfmt;
 pub mod cjk;
 pub mod ctxmenu;

@@ -431,7 +431,7 @@ pub fn bluetooth() -> Page {
     let mut mine = g(vec![], "Meus Dispositivos", "");
     for d in sys::bluetooth_devices() {
         // ícone pelo tipo (classe Bluetooth: periférico = mouse/teclado, áudio = fone), nome e o estado embaixo, (i) à direita
-        let (nm, con, cls) = (d.name.clone(), d.connected, d.cls);
+        let (nm, con, cls, addr) = (d.name.clone(), d.connected, d.cls, d.addr);
         let r = custom(52.0, move |c, rr| unsafe {
             let (major, minor) = ((cls >> 8) & 0x1F, (cls >> 2) & 0x3F);
             let gl = match major {
@@ -454,7 +454,22 @@ pub fn bluetooth() -> Page {
             c.rt.DrawEllipse(&ell(pt(cx, cy), 9.0, 9.0), &c.br, 1.2, None);
             text(c, "i", rf(cx - 9.0, cy - 9.0, cx + 9.0, cy + 9.0), &c.center, c.text2);
         });
-        mine.rows.push(on_click_at(r, |_, _| open_uri("ms-settings:bluetooth")));
+        // o (i) abre os ajustes do Windows; o resto da linha conecta ou desconecta, como no Mac: fones e caixas de som
+        // pelo driver de áudio Bluetooth do Windows (comum::bluetooth); os outros aparelhos abrem os ajustes, como antes
+        mine.rows.push(on_click_at(r, move |p, rr| {
+            if p.x >= rr.right - 44.0 || addr == 0 || sys::radio_state(sys::RADIO_BT) != 1 {
+                open_uri("ms-settings:bluetooth");
+                return;
+            }
+            std::thread::spawn(move || {
+                if comum::bluetooth::conectar(addr, !con) {
+                    std::thread::sleep(std::time::Duration::from_secs(4)); // a conexão leva uns segundos
+                    crate::rebuild(); // a lista relida mostra o novo estado
+                } else {
+                    crate::na_interface(Box::new(|| open_uri("ms-settings:bluetooth")));
+                }
+            });
+        }));
     }
     if mine.rows.is_empty() {
         mine.rows.push(note("Nenhum dispositivo emparelhado."));
