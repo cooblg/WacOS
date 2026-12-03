@@ -253,3 +253,5 @@
 { L"Esc cancela", L"Esc để hủy" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"Nhấp vào một phím tắt rồi nhấn các phím mới (Esc để hủy). Phím tắt đã chọn được ưu tiên hơn phím tắt có sẵn của WacOS và ứng dụng." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Hiện thanh khi Dock bị ẩn" },
+{ L"Conectando…", L"Đang kết nối…" },
+{ L"Desconectando…", L"Đang ngắt kết nối…" },

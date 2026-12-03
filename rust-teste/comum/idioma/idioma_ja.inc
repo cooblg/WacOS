@@ -289,3 +289,5 @@
 { L"Esc cancela", L"Escでキャンセル" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"ショートカットをクリックして新しいキーを押します（Escでキャンセル）。選んだショートカットはWacOSとアプリの既定のショートカットより優先されます。" },
 { L"Mostrar barra quando o Dock estiver oculto", L"Dock が非表示のときにバーを表示" },
+{ L"Conectando…", L"接続中…" },
+{ L"Desconectando…", L"接続解除中…" },
