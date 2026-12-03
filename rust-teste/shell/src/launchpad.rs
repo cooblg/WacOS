@@ -419,6 +419,12 @@ fn loader() {
 }
 /// lê a lista de novo numa thread; pedidos durante uma leitura fazem mais uma no fim
 fn scan() {
+    // Tahoe: a tecla Windows e o ícone do Launchpad abrem o Apps do Spotlight (que tem a lista e os ícones dele); esta
+    // grade nunca aparece. Ler os ~300 apps e os ícones deles aqui era trabalho e ~20 MB de memória à toa no início do
+    // Shell. Fica para quando o Launchpad abrir de verdade (Sequoia/Leopard: ver toggle).
+    if liquid::on() && !s().open {
+        return;
+    }
     SCAN_AGAIN.store(true, Ordering::Relaxed);
     if SCANNING.swap(true, Ordering::Relaxed) {
         return;
@@ -2054,8 +2060,8 @@ pub fn toggle() {
     *ARR.get() = None;
     st.cat = 0;
     let at = SCANNED_AT.load(Ordering::Relaxed);
-    if at != 0 && unsafe { GetTickCount64() } - at > 5 * 60 * 1000 {
-        scan();
+    if (at == 0 && !SCANNING.load(Ordering::Relaxed)) || (at != 0 && unsafe { GetTickCount64() } - at > 5 * 60 * 1000) {
+        scan(); // at == 0: o Shell abriu no Tahoe e a lista nunca foi lida
     }
     take_pending();
     filter();
