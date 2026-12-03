@@ -1,0 +1,27 @@
+# fork only: builds the Rust edition (build-rust.ps1 -Unica) and uploads the exes
+name: fork-rust
+
+on:
+  push:
+    branches: ["fork-build*"]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
+
+      - name: Rust targets
+        shell: pwsh
+        run: rustup target add i686-pc-windows-msvc
+
+      - name: Build
+        shell: pwsh
+        run: powershell -NoProfile -ExecutionPolicy Bypass -File rust-teste\build-rust.ps1 -Unica
+
+      - name: Upload
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4.6.2
+        with:
+          name: WacOS-Rust-bin
+          path: rust-teste/dist/WacOS-Unica/bin/
