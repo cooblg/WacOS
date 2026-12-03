@@ -68,6 +68,7 @@ const WM_SP_FRAME: u32 = WM_APP + 63;
 const WM_SP_SUGG: u32 = WM_APP + 64;
 const WM_SP_FORA: u32 = WM_APP + 65;
 const WM_SP_VOZ: u32 = WM_APP + 66; // voz.rs: o texto falado (ditado pelo microfone do campo)
+const WM_SP_PRELOADED: u32 = WM_APP + 67; // os ícones dos apps foram pré-carregados: sobem para a GPU com o painel fechado
 const T_SEARCH: usize = 1;
 const T_CARET: usize = 2;
 const T_ICONS: usize = 3;
@@ -77,6 +78,7 @@ const T_REGRAB: usize = 4;
 const T_FRENTE: usize = 9;
 const T_HOLD: usize = 5;
 const T_VOZ: usize = 6;
+const T_UPLOAD: usize = 10;
 const WIN_PREFIXO: &str = "win:";
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
@@ -290,6 +292,8 @@ struct Icon {
     loading: bool,
     lowres: bool,
     failed: bool,
+    /// os pixels já subiram para a GPU (o bitmap está em S::bmps): a pré-carga não lê de novo
+    gpu: bool,
 }
 struct IconJob {
     r: Res,
@@ -1322,6 +1326,14 @@ fn load_icon(r: &Res, key: &str, px: i32) {
                     got = Some(i);
                 }
             }
+            // guardado no tamanho em que aparece (a grade usa 77, com folga): os ~300 apps pré-carregados a 256 px
+            // seriam ~75 MB; a 128 são ~20 MB, com a mesma nitidez na tela
+            if !lowres {
+                if let Some(i) = got.as_mut() {
+                    let keep = ((128.0 * unsafe { comum::windows::Win32::UI::HiDpi::GetDpiForSystem() } as f32 / 96.0).ceil() as u32).clamp(96, 256);
+                    ui::downscale(i, keep);
+                }
+            }
         }
         Kind::Setting if eh_win(&r.target) => {
             let (de, id) = with_dados(|d| (d.win_icone.get(&r.target).cloned().unwrap_or_default(), d.win_id.get(&r.target).cloned().unwrap_or_default()));
@@ -1379,7 +1391,10 @@ fn icon_for(rt: &ID2D1RenderTarget, r: &Res) -> Option<ID2D1Bitmap> {
     if let Some(b) = st.bmps.get(&key) {
         return b.clone();
     }
-    let px = with_icons(|i| i.map.get_mut(&key).filter(|ic| !ic.px.is_empty()).map(|ic| (ic.w, ic.h, std::mem::take(&mut ic.px))));
+    let px = with_icons(|i| i.map.get_mut(&key).filter(|ic| !ic.px.is_empty()).map(|ic| {
+        ic.gpu = true;
+        (ic.w, ic.h, std::mem::take(&mut ic.px))
+    }));
     let (w, h, mut px) = px?;
     let now = anim::now();
     if now - st.upload_frame > 8.0 {
@@ -1390,6 +1405,7 @@ fn icon_for(rt: &ID2D1RenderTarget, r: &Res) -> Option<ID2D1Bitmap> {
         with_icons(|i| {
             if let Some(ic) = i.map.get_mut(&key) {
                 ic.px = px;
+                ic.gpu = false;
             }
         });
         post(WM_SP_ICON, 0, 0);
@@ -1406,6 +1422,95 @@ fn icon_for(rt: &ID2D1RenderTarget, r: &Res) -> Option<ID2D1Bitmap> {
     let b = ui::bitmap(rt, w, h, &px);
     st.bmps.insert(key, b.clone());
     b
+}
+// ---- Ícones dos apps prontos antes de abrir: o Apps (tecla Windows no Tahoe) abria com buracos que iam se enchendo,
+// porque os ícones só eram pedidos quando a célula era desenhada (duas threads, até 3 subindo para a GPU por quadro).
+// Assim que a lista de apps fica pronta, uma thread de fundo carrega os ícones de todos, e com o painel fechado eles
+// sobem para a GPU aos poucos (8 a cada 16 ms). Na primeira abertura a grade já está completa.
+static PRELOADING: AtomicBool = AtomicBool::new(false);
+fn preload_icons() {
+    if shell::foto() || PRELOADING.swap(true, Ordering::Relaxed) {
+        return;
+    }
+    let list: Vec<Res> = with_dados(|d| d.apps.iter().map(|a| res(Kind::App, &a.name, &a.parsing, "", 0)).collect());
+    std::thread::spawn(move || {
+        unsafe {
+            let _ = CoInitializeEx(None, COINIT_APARTMENTTHREADED);
+            let _ = SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN);
+        }
+        let mut n = 0;
+        for r in &list {
+            let key = icon_key(r);
+            let go = with_icons(|i| {
+                let ic = i.map.entry(key.clone()).or_default();
+                if ic.loading || ic.gpu || ic.failed || !ic.px.is_empty() {
+                    return false;
+                }
+                ic.loading = true;
+                true
+            });
+            if go {
+                load_icon(r, &key, 96);
+                n += 1;
+            }
+        }
+        unsafe {
+            let _ = SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_END);
+            CoUninitialize();
+        }
+        log!("spotlight: ícones de {} apps carregados antes de abrir", n);
+        PRELOADING.store(false, Ordering::Relaxed);
+        post(WM_SP_PRELOADED, 0, 0);
+    });
+}
+/// sobe até `max` ícones de apps para a GPU no contexto compartilhado (os bitmaps valem em todas as superfícies do
+/// dispositivo, ver ui::chave_alvo); false = não sobrou nenhum
+fn upload_icons(max: usize) -> bool {
+    let Some(dc) = ui::gpu() else { return false };
+    let Ok(rt) = dc.cast::<ID2D1RenderTarget>() else { return false };
+    let st = s();
+    let k = ui::chave_alvo(&rt);
+    if st.bmp_rt != k {
+        st.bmps.clear();
+        st.bmp_rt = k;
+    }
+    let pre = format!("app:{}:", ui::icon_style_key());
+    let bmps = &st.bmps;
+    let todo: Vec<(String, u32, u32, Vec<u8>)> = with_icons(|i| {
+        let mut v = Vec::new();
+        for (key, ic) in i.map.iter_mut() {
+            if v.len() > max {
+                break;
+            }
+            if ic.px.is_empty() || !key.starts_with(&pre) || bmps.contains_key(key) {
+                continue;
+            }
+            ic.gpu = true;
+            v.push((key.clone(), ic.w, ic.h, std::mem::take(&mut ic.px)));
+        }
+        v
+    });
+    let more = todo.len() > max;
+    let sty = ui::icon_style();
+    for (n, (key, w, h, mut px)) in todo.into_iter().enumerate() {
+        if n >= max {
+            // o que passou do lote volta para a próxima vez
+            with_icons(|i| {
+                if let Some(ic) = i.map.get_mut(&key) {
+                    ic.px = px;
+                    ic.gpu = false;
+                }
+            });
+            continue;
+        }
+        dock::cela(w, h, &mut px); // o mesmo do icon_for
+        if sty != "padrao" {
+            ui::style_icon(w, h, &mut px, &sty);
+        }
+        let b = ui::bitmap(&rt, w, h, &px);
+        st.bmps.insert(key, b);
+    }
+    more
 }
 fn section(k: Kind) -> String {
     match k {
@@ -3632,6 +3737,7 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, w: WPARAM, mut l: LPARAM) -> LR
             return LRESULT(0);
         }
         WM_SP_APPS => {
+            preload_icons();
             if st.open && (!st.query.is_empty() || mode_panel()) {
                 refresh();
             }
@@ -3639,6 +3745,12 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, w: WPARAM, mut l: LPARAM) -> LR
         }
         WM_SP_ICON => {
             SetTimer(h, T_ICONS, 24, None); // ícones chegam aos montes: um redesenho só para vários
+            return LRESULT(0);
+        }
+        WM_SP_PRELOADED => {
+            if !st.open {
+                SetTimer(h, T_UPLOAD, 16, None);
+            }
             return LRESULT(0);
         }
         WM_SP_FRAME => {
@@ -3735,6 +3847,12 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, w: WPARAM, mut l: LPARAM) -> LR
                 T_ICONS => {
                     let _ = KillTimer(h, T_ICONS);
                     paint();
+                }
+                T_UPLOAD => {
+                    // aberto: o desenho sobe os que faltarem (até 3 por quadro)
+                    if st.open || !upload_icons(8) {
+                        let _ = KillTimer(h, T_UPLOAD);
+                    }
                 }
                 T_HOLD => {
                     // segurou um app: a grade treme (como no Launchpad)
