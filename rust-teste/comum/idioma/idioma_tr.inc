@@ -331,3 +331,6 @@
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Windows'tan gelenler için: simge durumuna küçült, büyüt ve kapat başlık çubuğunun sağ köşesinde durur, kapat en kenardadır. Kendi başlık çubuğu olan uygulamalarda geçerli değildir." },
 { L"Conectando…", L"Bağlanıyor…" },
 { L"Desconectando…", L"Bağlantı kesiliyor…" },
+{ L"Temperatura da CPU", L"CPU Sıcaklığı" },
+{ L"Temperatura da GPU", L"GPU Sıcaklığı" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Sıcaklık: GPU değeri NVIDIA sürücüsünden gelir. CPU değeri, açıksa LibreHardwareMonitor veya OpenHardwareMonitor'dan; yoksa her anakartın bildirmediği Windows termal bölgelerinden gelir." },

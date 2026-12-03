@@ -331,3 +331,6 @@
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Для тех, кто привык к Windows: кнопки «свернуть», «увеличить» и «закрыть» находятся в правом углу строки заголовка, «закрыть» — с краю. Не действует в приложениях с собственной строкой заголовка." },
 { L"Conectando…", L"Подключение…" },
 { L"Desconectando…", L"Отключение…" },
+{ L"Temperatura da CPU", L"Температура ЦП" },
+{ L"Temperatura da GPU", L"Температура ГП" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Температура: данные ГП берутся из драйвера NVIDIA. Данные ЦП — из LibreHardwareMonitor или OpenHardwareMonitor, если он запущен; без них — из тепловых зон Windows, которые сообщает не каждая материнская плата." },

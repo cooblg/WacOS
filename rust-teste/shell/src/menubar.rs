@@ -607,6 +607,9 @@ struct Status {
     gpu: i32,
     ram: i32,
     disk: i32,
+    /// temperatura da CPU e da GPU em °C (-1 = sem leitura; sensores.rs)
+    cpu_t: i32,
+    gpu_t: i32,
 }
 /// o Wi-Fi está conectado? (o nome da rede só sai com a permissão de localização; issue #40)
 fn wifi_name() -> Option<String> {
@@ -641,7 +644,7 @@ fn wifi_name() -> Option<String> {
         ok
     }
 }
-/// o que a barra mostra do uso do sistema (bits: 1 CPU, 2 GPU, 4 memória, 8 disco)
+/// o que a barra mostra do uso do sistema (bits: 1 CPU, 2 GPU, 4 memória, 8 disco, 16 temperatura da CPU, 32 da GPU)
 static USO_QUER: AtomicI32 = AtomicI32::new(0);
 struct Uso {
     ocioso0: u64,
@@ -649,6 +652,7 @@ struct Uso {
     pdh: Option<(isize, isize)>,
     pdh_tentou: bool,
     disco_at: u32,
+    sens: crate::sensores::Sensores,
 }
 fn ler_uso(st: &mut Status, u: &mut Uso) {
     let q = USO_QUER.load(Ordering::Relaxed);
@@ -702,6 +706,9 @@ fn ler_uso(st: &mut Status, u: &mut Uso) {
         } else {
             st.gpu = -1;
         }
+        // temperaturas (sensores.rs)
+        st.cpu_t = if q & 16 != 0 { u.sens.cpu() } else { -1 };
+        st.gpu_t = if q & 32 != 0 { u.sens.gpu() } else { -1 };
         // memória: a carga que o Windows informa
         st.ram = if q & 4 != 0 {
             let mut ms = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
@@ -856,8 +863,8 @@ static PEDIDO: AtomicIsize = AtomicIsize::new(0);
 fn pede_status() {
     if shell::foto() {
         // a foto lê na hora (sem a thread)
-        let mut l = Leitor { wifi_at: 0, audio_at: 0, bt_at: 0, vol: None, uso: Uso { ocioso0: 0, total0: 0, pdh: None, pdh_tentou: false, disco_at: 0 } };
-        let mut st = Status { cpu: -1, gpu: -1, ram: -1, disk: -1, ..Default::default() };
+        let mut l = Leitor { wifi_at: 0, audio_at: 0, bt_at: 0, vol: None, uso: Uso { ocioso0: 0, total0: 0, pdh: None, pdh_tentou: false, disco_at: 0, sens: Default::default() } };
+        let mut st = Status { cpu: -1, gpu: -1, ram: -1, disk: -1, cpu_t: -1, gpu_t: -1, ..Default::default() };
         ler_status(&mut st, &mut l);
         *ST_LIDO.lock().unwrap() = Some(st);
         return;
@@ -869,8 +876,8 @@ fn pede_status() {
         let bar = s().bar.0 as isize;
         std::thread::spawn(move || {
             let _ = CoInitializeEx(None, COINIT_MULTITHREADED);
-            let mut l = Leitor { wifi_at: 0, audio_at: 0, bt_at: 0, vol: None, uso: Uso { ocioso0: 0, total0: 0, pdh: None, pdh_tentou: false, disco_at: 0 } };
-            let mut st = Status { cpu: -1, gpu: -1, ram: -1, disk: -1, ..Default::default() };
+            let mut l = Leitor { wifi_at: 0, audio_at: 0, bt_at: 0, vol: None, uso: Uso { ocioso0: 0, total0: 0, pdh: None, pdh_tentou: false, disco_at: 0, sens: Default::default() } };
+            let mut st = Status { cpu: -1, gpu: -1, ram: -1, disk: -1, cpu_t: -1, gpu_t: -1, ..Default::default() };
             let ev = HANDLE(PEDIDO.load(Ordering::Relaxed) as *mut c_void);
             while WaitForSingleObject(ev, INFINITE) == WAIT_OBJECT_0 {
                 ler_status(&mut st, &mut l);
@@ -888,7 +895,7 @@ fn pede_status() {
     });
     // issue #44: o que ler do uso do sistema (os ajustes só são lidos aqui, na thread da interface)
     let b = |k: &str, v: i32| if shell::setting(k, "0") == "1" { v } else { 0 };
-    USO_QUER.store(b("barra_cpu", 1) | b("barra_gpu", 2) | b("barra_memoria", 4) | b("barra_disco", 8), Ordering::Relaxed);
+    USO_QUER.store(b("barra_cpu", 1) | b("barra_gpu", 2) | b("barra_memoria", 4) | b("barra_disco", 8) | b("barra_cpu_temp", 16) | b("barra_gpu_temp", 32), Ordering::Relaxed);
     unsafe {
         let _ = SetEvent(HANDLE(PEDIDO.load(Ordering::Relaxed) as *mut c_void));
     }
@@ -1710,7 +1717,18 @@ unsafe fn render_on(rt: &ID2D1RenderTarget, bar: HWND, wd: f32, hd: f32, sc: f32
     }
     // issue #44: uso do sistema, como os apps de monitor do Mac (o nome pequeno em cima e a porcentagem embaixo)
     {
-        let usos = [("barra_cpu", "CPU", st.cpu), ("barra_gpu", "GPU", st.gpu), ("barra_memoria", "MEM", st.ram), ("barra_disco", "SSD", st.disk)];
+        let pct = |v: i32| if v < 0 { "–".to_string() } else { format!("{v}%") };
+        // temperatura em °C ou °F (Ajustes > Central de Controle > Temperatura, a mesma dos widgets)
+        let fahr = comum::temperatura::fahrenheit(&shell::setting("temperatura", "auto"));
+        let grau = |t: i32| if t < 0 { "–".to_string() } else { format!("{}°", comum::temperatura::mostra(t as f32, fahr).round() as i32) };
+        let usos = [
+            ("barra_cpu", "CPU", pct(st.cpu)),
+            ("barra_gpu", "GPU", pct(st.gpu)),
+            ("barra_memoria", "MEM", pct(st.ram)),
+            ("barra_disco", "SSD", pct(st.disk)),
+            ("barra_cpu_temp", "CPU", grau(st.cpu_t)),
+            ("barra_gpu_temp", "GPU", grau(st.gpu_t)),
+        ];
         let n = usos.iter().filter(|u| shell::setting(u.0, "0") == "1").count();
         if n > 0 {
             let tf_nome = ui::format(7.5, DWRITE_FONT_WEIGHT_SEMI_BOLD, false, DWRITE_TEXT_ALIGNMENT_CENTER);
@@ -1719,9 +1737,9 @@ unsafe fn render_on(rt: &ID2D1RenderTarget, bar: HWND, wd: f32, hd: f32, sc: f32
             let bx = slot(n as f32 * cw + (n - 1) as f32 * gap, Kind::Stats, 0, &mut r);
             let (mut ux, cy) = (bx.left, hh / 2.0);
             for u in usos.iter().filter(|u| shell::setting(u.0, "0") == "1") {
-                let val = if u.2 < 0 { "–".to_string() } else { format!("{}%", u.2) };
+                let val = &u.2;
                 txt(rt, &tr(u.1), &tf_nome, rf(ux - 4.0, cy - 10.5, ux + cw + 4.0, cy), &br);
-                txt(rt, &val, &tf_valor, rf(ux - 4.0, cy - 2.5, ux + cw + 4.0, cy + 11.0), &br);
+                txt(rt, val, &tf_valor, rf(ux - 4.0, cy - 2.5, ux + cw + 4.0, cy + 11.0), &br);
                 ux += cw + gap;
             }
         }

@@ -331,3 +331,6 @@
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Windows から来た人向け：しまう、拡大、閉じるをタイトルバーの右端に置き、閉じるを一番端にします。独自のタイトルバーを持つアプリには適用されません。" },
 { L"Conectando…", L"接続中…" },
 { L"Desconectando…", L"接続解除中…" },
+{ L"Temperatura da CPU", L"CPU温度" },
+{ L"Temperatura da GPU", L"GPU温度" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"温度：GPUはNVIDIAドライバから取得します。CPUはLibreHardwareMonitorまたはOpenHardwareMonitorが起動していればそこから、なければWindowsのサーマルゾーンから取得しますが、すべてのマザーボードが値を提供するわけではありません。" },

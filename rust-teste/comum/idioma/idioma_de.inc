@@ -331,3 +331,6 @@
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Für alle, die von Windows kommen: Minimieren, Zoomen und Schließen sitzen in der rechten Ecke der Titelleiste, Schließen ganz außen. Gilt nicht für Apps mit eigener Titelleiste." },
 { L"Conectando…", L"Verbinden …" },
 { L"Desconectando…", L"Trennen …" },
+{ L"Temperatura da CPU", L"CPU-Temperatur" },
+{ L"Temperatura da GPU", L"GPU-Temperatur" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Temperatur: Die GPU-Temperatur kommt vom NVIDIA-Treiber. Die CPU-Temperatur kommt von LibreHardwareMonitor oder OpenHardwareMonitor, wenn eines davon läuft; sonst von den Windows-Thermalzonen, die nicht jedes Mainboard meldet." },

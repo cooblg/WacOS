@@ -331,3 +331,6 @@
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Windows에서 넘어온 사용자용: 최소화, 확대, 닫기 버튼이 제목 막대 오른쪽 모서리에 있고 닫기가 맨 끝에 있습니다. 자체 제목 막대가 있는 앱에는 적용되지 않습니다." },
 { L"Conectando…", L"연결 중…" },
 { L"Desconectando…", L"연결 해제 중…" },
+{ L"Temperatura da CPU", L"CPU 온도" },
+{ L"Temperatura da GPU", L"GPU 온도" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"온도: GPU는 NVIDIA 드라이버에서 읽습니다. CPU는 LibreHardwareMonitor 또는 OpenHardwareMonitor가 실행 중이면 그 값을, 없으면 Windows 열 영역 값을 사용하며, 모든 메인보드가 이 값을 제공하지는 않습니다." },

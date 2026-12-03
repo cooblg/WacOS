@@ -496,3 +496,6 @@
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"适合从 Windows 转过来的用户：最小化、缩放和关闭放在标题栏右侧，关闭在最边上。不适用于自带标题栏的 App。" },
 { L"Conectando…", L"正在连接…" },
 { L"Desconectando…", L"正在断开连接…" },
+{ L"Temperatura da CPU", L"CPU 温度" },
+{ L"Temperatura da GPU", L"GPU 温度" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"温度：GPU 温度来自 NVIDIA 驱动。CPU 温度在 LibreHardwareMonitor 或 OpenHardwareMonitor 运行时从中读取；否则来自 Windows 热区，并非所有主板都会提供。" },
