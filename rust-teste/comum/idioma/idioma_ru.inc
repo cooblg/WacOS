@@ -291,3 +291,6 @@
 { L"Mostrar barra quando o Dock estiver oculto", L"Показывать полосу, когда Dock скрыт" },
 { L"Conectando…", L"Подключение…" },
 { L"Desconectando…", L"Отключение…" },
+{ L"Temperatura da CPU", L"Температура ЦП" },
+{ L"Temperatura da GPU", L"Температура ГП" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Температура: данные ГП берутся из драйвера NVIDIA. Данные ЦП — из LibreHardwareMonitor или OpenHardwareMonitor, если он запущен; без них — из тепловых зон Windows, которые сообщает не каждая материнская плата." },

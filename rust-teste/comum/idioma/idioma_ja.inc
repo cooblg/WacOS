@@ -291,3 +291,6 @@
 { L"Mostrar barra quando o Dock estiver oculto", L"Dock が非表示のときにバーを表示" },
 { L"Conectando…", L"接続中…" },
 { L"Desconectando…", L"接続解除中…" },
+{ L"Temperatura da CPU", L"CPU温度" },
+{ L"Temperatura da GPU", L"GPU温度" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"温度：GPUはNVIDIAドライバから取得します。CPUはLibreHardwareMonitorまたはOpenHardwareMonitorが起動していればそこから、なければWindowsのサーマルゾーンから取得しますが、すべてのマザーボードが値を提供するわけではありません。" },

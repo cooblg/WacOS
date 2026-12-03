@@ -291,3 +291,6 @@
 { L"Mostrar barra quando o Dock estiver oculto", L"Afficher une barre quand le Dock est masqué" },
 { L"Conectando…", L"Connexion…" },
 { L"Desconectando…", L"Déconnexion…" },
+{ L"Temperatura da CPU", L"Température du CPU" },
+{ L"Temperatura da GPU", L"Température du GPU" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Température : celle du GPU vient du pilote NVIDIA. Celle du CPU vient de LibreHardwareMonitor ou d'OpenHardwareMonitor s'il est ouvert ; sinon, des zones thermiques de Windows, que toutes les cartes mères ne fournissent pas." },
