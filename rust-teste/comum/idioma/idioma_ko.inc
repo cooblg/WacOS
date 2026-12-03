@@ -329,3 +329,5 @@
 { L"Escolha um monitor para ele ter um papel de parede só dele. \"Todos os monitores\" volta a usar o mesmo em todos.", L"디스플레이를 선택하면 그 디스플레이에만 배경화면을 지정할 수 있습니다. \"모든 디스플레이\"를 선택하면 모두 같은 배경화면으로 돌아갑니다." },
 { L"Botões da janela à direita", L"윈도우 버튼을 오른쪽에 표시" },
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Windows에서 넘어온 사용자용: 최소화, 확대, 닫기 버튼이 제목 막대 오른쪽 모서리에 있고 닫기가 맨 끝에 있습니다. 자체 제목 막대가 있는 앱에는 적용되지 않습니다." },
+{ L"Conectando…", L"연결 중…" },
+{ L"Desconectando…", L"연결 해제 중…" },

@@ -1123,13 +1123,13 @@ fn draw_chevron_right(c: &Ctx, cx: f32, cy: f32, cl: Cor) {
     line(c, cx - 2.0, cy - 4.5, cx + 2.5, cy, 1.5);
     line(c, cx + 2.5, cy, cx - 2.0, cy + 4.5, 1.5);
 }
-fn button_rect(label: &str, right: f32, cy: f32) -> RectF {
+pub fn button_rect(label: &str, right: f32, cy: f32) -> RectF {
     // Tahoe: botão regular de 24 em cápsula (raio = altura / 2)
     let w_ = (text_width(label, &a().f.center) + if a().tahoe { 28.0 } else { 22.0 }).max(60.0);
     let h = if a().tahoe { 12.0 } else { 11.0 };
     rf(right - w_, cy - h, right, cy + h)
 }
-fn draw_button(c: &Ctx, b: RectF, label: &str, enabled: bool, primary: bool) {
+pub fn draw_button(c: &Ctx, b: RectF, label: &str, enabled: bool, primary: bool) {
     let dark = a().dark;
     let cf_ = a().f.center.clone();
     unsafe {

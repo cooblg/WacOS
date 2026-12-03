@@ -329,3 +329,5 @@
 { L"Escolha um monitor para ele ter um papel de parede só dele. \"Todos os monitores\" volta a usar o mesmo em todos.", L"Wähle einen Bildschirm, damit er ein eigenes Hintergrundbild bekommt. „Alle Bildschirme“ verwendet wieder dasselbe auf allen." },
 { L"Botões da janela à direita", L"Fenstertasten rechts" },
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Für alle, die von Windows kommen: Minimieren, Zoomen und Schließen sitzen in der rechten Ecke der Titelleiste, Schließen ganz außen. Gilt nicht für Apps mit eigener Titelleiste." },
+{ L"Conectando…", L"Verbinden …" },
+{ L"Desconectando…", L"Trennen …" },

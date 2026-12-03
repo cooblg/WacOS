@@ -329,3 +329,5 @@
 { L"Escolha um monitor para ele ter um papel de parede só dele. \"Todos os monitores\" volta a usar o mesmo em todos.", L"Wybierz monitor, aby miał własną tapetę. „Wszystkie monitory” przywraca tę samą tapetę na wszystkich." },
 { L"Botões da janela à direita", L"Przyciski okna po prawej" },
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Dla osób przyzwyczajonych do Windows: minimalizuj, powiększ i zamknij są w prawym rogu paska tytułu, zamknij na samym brzegu. Nie dotyczy aplikacji z własnym paskiem." },
+{ L"Conectando…", L"Łączenie…" },
+{ L"Desconectando…", L"Rozłączanie…" },

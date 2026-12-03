@@ -329,3 +329,5 @@
 { L"Escolha um monitor para ele ter um papel de parede só dele. \"Todos os monitores\" volta a usar o mesmo em todos.", L"Choisissez un écran pour lui donner son propre fond d'écran. « Tous les écrans » réutilise le même partout." },
 { L"Botões da janela à direita", L"Boutons de fenêtre à droite" },
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Pour ceux qui viennent de Windows : réduire, agrandir et fermer se placent dans le coin droit de la barre de titre, fermer tout au bord. Ne s’applique pas aux apps qui ont leur propre barre." },
+{ L"Conectando…", L"Connexion…" },
+{ L"Desconectando…", L"Déconnexion…" },

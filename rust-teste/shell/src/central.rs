@@ -61,6 +61,8 @@ const RADIUS: f32 = 18.0;
 const TILE_R: f32 = 12.0;
 const WM_CC_FRAME: u32 = WM_APP + 70;
 const WM_CC_UPDATE: u32 = WM_APP + 71;
+/// conectar/desconectar um Bluetooth terminou: wParam 1 = pedido aceito (relê a lista), 0 = não é de áudio (ajustes)
+const WM_CC_BT: u32 = WM_APP + 79;
 const WM_VEIL_CLICK: u32 = WM_APP + 72;
 const T_POLL: usize = 1;
 // Tahoe (guia macOS26-Theme-Reference, seção 40): 4 colunas de 64 com 12 entre elas
@@ -3083,7 +3085,30 @@ fn click(p: Ponto) {
                             open_settings("wifi");
                         }
                     }
-                    Det::Bt => open_settings("bluetooth"),
+                    Det::Bt => {
+                        // clicar no nome conecta (ou desconecta), como no Mac: fones e caixas de som pelo driver de
+                        // áudio Bluetooth do Windows (comum::bluetooth); o resto abre os ajustes, como antes
+                        let dev = cs.bts.get(hit.arg as usize).cloned();
+                        match dev {
+                            Some(d) if st0.radio[1] == 1 && d.address != 0 => {
+                                let w = cs.wnd.0 as isize;
+                                if let Some(b) = cs.bts.get_mut(hit.arg as usize) {
+                                    b.connected = !b.connected; // já mostra o novo estado; a lista relida confirma
+                                }
+                                paint();
+                                std::thread::spawn(move || {
+                                    let ok = comum::bluetooth::conectar(d.address, !d.connected);
+                                    if ok {
+                                        std::thread::sleep(std::time::Duration::from_secs(4));
+                                    }
+                                    unsafe {
+                                        let _ = PostMessageW(HWND(w as *mut c_void), WM_CC_BT, WPARAM(ok as usize), LPARAM(0));
+                                    }
+                                });
+                            }
+                            _ => open_settings("bluetooth"),
+                        }
+                    }
                     Det::Foco => {
                         // um modo: liga o Foco (notificações silenciadas) nele; o mesmo de novo desliga
                         let on = foco_modo(st0.focus) != hit.arg;
@@ -3296,6 +3321,16 @@ unsafe extern "system" fn proc_(h: HWND, m: u32, w: WPARAM, l: LPARAM) -> LRESUL
                 ui::frame_clock(h, WM_CC_FRAME, false);
             }
             ui::frame_ack(h, WM_CC_FRAME);
+            return LRESULT(0);
+        }
+        WM_CC_BT => {
+            if w.0 == 1 {
+                if cs.detail == Some(Det::Bt) {
+                    load_detail(Det::Bt);
+                }
+            } else {
+                open_settings("bluetooth");
+            }
             return LRESULT(0);
         }
         WM_CC_UPDATE => {

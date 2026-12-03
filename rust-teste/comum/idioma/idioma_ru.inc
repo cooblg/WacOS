@@ -329,3 +329,5 @@
 { L"Escolha um monitor para ele ter um papel de parede só dele. \"Todos os monitores\" volta a usar o mesmo em todos.", L"Выберите монитор, чтобы задать для него отдельные обои. «Все мониторы» снова использует одни обои на всех." },
 { L"Botões da janela à direita", L"Кнопки окна справа" },
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Для тех, кто привык к Windows: кнопки «свернуть», «увеличить» и «закрыть» находятся в правом углу строки заголовка, «закрыть» — с краю. Не действует в приложениях с собственной строкой заголовка." },
+{ L"Conectando…", L"Подключение…" },
+{ L"Desconectando…", L"Отключение…" },

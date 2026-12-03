@@ -293,3 +293,5 @@
 { L"Escolha um monitor para ele ter um papel de parede só dele. \"Todos os monitores\" volta a usar o mesmo em todos.", L"Chọn một màn hình để đặt hình nền riêng cho nó. \"Tất cả màn hình\" sẽ dùng lại cùng một hình nền cho tất cả." },
 { L"Botões da janela à direita", L"Nút cửa sổ ở bên phải" },
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Dành cho người quen Windows: thu nhỏ, phóng to và đóng nằm ở góc phải thanh tiêu đề, nút đóng ở ngoài cùng. Không áp dụng cho ứng dụng có thanh tiêu đề riêng." },
+{ L"Conectando…", L"Đang kết nối…" },
+{ L"Desconectando…", L"Đang ngắt kết nối…" },

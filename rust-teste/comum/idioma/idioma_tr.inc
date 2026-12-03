@@ -329,3 +329,5 @@
 { L"Escolha um monitor para ele ter um papel de parede só dele. \"Todos os monitores\" volta a usar o mesmo em todos.", L"Bir ekrana kendi duvar kağıdını vermek için onu seçin. \"Tüm ekranlar\" hepsinde yeniden aynısını kullanır." },
 { L"Botões da janela à direita", L"Pencere düğmeleri sağda" },
 { L"Para quem vem do Windows: minimizar, ampliar e fechar ficam no canto direito da barra de título, com o fechar na ponta. Não vale nos apps com barra própria.", L"Windows'tan gelenler için: simge durumuna küçült, büyüt ve kapat başlık çubuğunun sağ köşesinde durur, kapat en kenardadır. Kendi başlık çubuğu olan uygulamalarda geçerli değildir." },
+{ L"Conectando…", L"Bağlanıyor…" },
+{ L"Desconectando…", L"Bağlantı kesiliyor…" },

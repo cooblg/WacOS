@@ -394,6 +394,8 @@ pub fn set_radio(which: usize, on: bool) {
 // ================= Bluetooth
 #[derive(Clone)]
 pub struct BtDev {
+    /// endereço Bluetooth (comum::bluetooth::conectar)
+    pub addr: u64,
     pub name: String,
     pub connected: bool,
     pub cls: u32,
@@ -406,7 +408,7 @@ pub fn bluetooth_devices() -> Vec<BtDev> {
         let Ok(f) = BluetoothFindFirstDevice(&sp, &mut di) else { return r };
         loop {
             if di.fRemembered.as_bool() || di.fAuthenticated.as_bool() {
-                r.push(BtDev { name: from_w(&di.szName), connected: di.fConnected.as_bool(), cls: di.ulClassofDevice });
+                r.push(BtDev { addr: di.Address.Anonymous.ullLong, name: from_w(&di.szName), connected: di.fConnected.as_bool(), cls: di.ulClassofDevice });
             }
             di.dwSize = std::mem::size_of::<BLUETOOTH_DEVICE_INFO>() as u32;
             if BluetoothFindNextDevice(f, &mut di).is_err() {
