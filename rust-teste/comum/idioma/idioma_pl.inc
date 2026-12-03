@@ -289,3 +289,5 @@
 { L"Esc cancela", L"Esc anuluje" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"Kliknij skrót i naciśnij nowe klawisze (Esc anuluje). Wybrany skrót ma pierwszeństwo przed stałymi skrótami WacOS i aplikacji." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Pokazuj pasek, gdy Dock jest ukryty" },
+{ L"Conectando…", L"Łączenie…" },
+{ L"Desconectando…", L"Rozłączanie…" },

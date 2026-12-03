@@ -289,3 +289,5 @@
 { L"Esc cancela", L"Esc 키로 취소" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"단축키를 클릭하고 새 키를 누르세요(Esc 키로 취소). 선택한 단축키는 WacOS와 앱의 기본 단축키보다 우선합니다." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Dock이 가려져 있을 때 막대 표시" },
+{ L"Conectando…", L"연결 중…" },
+{ L"Desconectando…", L"연결 해제 중…" },

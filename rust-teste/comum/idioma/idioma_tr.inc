@@ -289,3 +289,5 @@
 { L"Esc cancela", L"Esc iptal eder" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"Bir kısayola tıklayıp yeni tuşlara basın (Esc iptal eder). Seçilen kısayol WacOS ve uygulamaların sabit kısayollarından önce gelir." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Dock gizliyken çubuk göster" },
+{ L"Conectando…", L"Bağlanıyor…" },
+{ L"Desconectando…", L"Bağlantı kesiliyor…" },

@@ -289,3 +289,5 @@
 { L"Esc cancela", L"Esc bricht ab" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"Auf ein Kürzel klicken und die neuen Tasten drücken (Esc bricht ab). Das gewählte Kürzel hat Vorrang vor den festen Kürzeln von WacOS und den Apps." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Leiste anzeigen, wenn das Dock ausgeblendet ist" },
+{ L"Conectando…", L"Verbinden …" },
+{ L"Desconectando…", L"Trennen …" },

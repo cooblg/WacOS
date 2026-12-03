@@ -289,3 +289,5 @@
 { L"Esc cancela", L"Esc — отмена" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"Нажмите на сочетание и нажмите новые клавиши (Esc — отмена). Выбранное сочетание важнее встроенных сочетаний WacOS и приложений." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Показывать полосу, когда Dock скрыт" },
+{ L"Conectando…", L"Подключение…" },
+{ L"Desconectando…", L"Отключение…" },

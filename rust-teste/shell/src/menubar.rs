@@ -2350,6 +2350,16 @@ fn click(p: Ponto, right: bool) {
             let devices = central::bluetooth_batteries();
             let mut escolhidos = shell::setting("barra_baterias_bt", "");
             let mut items = vec![it(&tr("Bluetooth"), 0).disabled(true)];
+            // os aparelhos emparelhados, como no Mac: marcado = conectado; o clique conecta ou desconecta (fones e
+            // caixas de som, comum::bluetooth); os outros abrem os Ajustes de Bluetooth
+            let pareados = comum::bluetooth::pareados();
+            if !pareados.is_empty() {
+                items.push(sep());
+                items.push(it(&tr("Dispositivos"), 0).disabled(true));
+                for (i, d) in pareados.iter().enumerate() {
+                    items.push(it(&d.nome, 1000 + i as i32).checked(d.conectado));
+                }
+            }
             if !devices.is_empty() {
                 items.push(sep());
                 items.push(it(&tr("Mostrar na barra de menus"), 0).disabled(true));
@@ -2366,6 +2376,13 @@ fn click(p: Ponto, right: bool) {
             let id = show_at(hit, &items);
             if id == 1 {
                 shell::open_settings("bluetooth");
+            } else if id >= 1000 && ((id - 1000) as usize) < pareados.len() {
+                let d = pareados[(id - 1000) as usize].clone();
+                std::thread::spawn(move || {
+                    if !comum::bluetooth::conectar(d.endereco, !d.conectado) {
+                        shell::open_settings("bluetooth");
+                    }
+                });
             } else if id == 2 {
                 shell::set_setting("barra_baterias_bt", "");
             } else if id >= 3 && ((id - 3) as usize) < devices.len() {
