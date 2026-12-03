@@ -8,7 +8,7 @@
 use std::collections::{BTreeMap, BTreeSet, HashMap};
 use std::io::{Read, Write};
 use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
-use std::sync::{OnceLock, RwLock};
+use std::sync::{Mutex, OnceLock, RwLock};
 
 use comum::windows::core::*;
 use comum::windows::Win32::Foundation::*;
@@ -149,7 +149,8 @@ fn list(path: &str, top: bool, profile: bool, mut f: impl FnMut(&[u16], bool, u6
             let skip = dot
                 || (dir && attr & FILE_ATTRIBUTE_SYSTEM.0 != 0)
                 || (dir && attr & FILE_ATTRIBUTE_REPARSE_POINT.0 != 0) // junções (evita voltas)
-                || (dir && skip_dir(&String::from_utf16_lossy(name), top, profile));
+                || (dir && skip_dir(&String::from_utf16_lossy(name), top, profile))
+                || (dir && excluded(&path_join(path, name))); // spotlight-excluir.txt
             if !skip {
                 f(name, dir, ft(&fd.ftLastWriteTime));
             }
@@ -159,6 +160,81 @@ fn list(path: &str, top: bool, profile: bool, mut f: impl FnMut(&[u16], bool, u6
         }
         let _ = FindClose(h);
     }
+}
+// ---- Pastas fora do índice (como a Privacidade do Spotlight no Mac): %APPDATA%\Shell\spotlight-excluir.txt, um caminho
+// por linha (D:\Jogos, E:\OMSI-2\Vehicles...). Pastas de jogos e mods têm centenas de milhares de arquivos que ninguém
+// procura pelo Spotlight e ocupavam a maior parte da memória do índice. Mudou o arquivo: varredura completa.
+static HAS_EXCL: AtomicBool = AtomicBool::new(false);
+/// (data do arquivo, caminhos em minúsculas sem a barra no fim)
+static EXCL: Mutex<(u64, Vec<String>)> = Mutex::new((0, Vec::new()));
+fn excl_file() -> String {
+    let f = file();
+    match f.rfind('\\') {
+        Some(i) => format!("{}\\spotlight-excluir.txt", &f[..i]),
+        None => String::new(),
+    }
+}
+/// relê a lista se o arquivo mudou (ou sumiu); true = mudou
+fn load_exclusions() -> bool {
+    let fname = excl_file();
+    let stamp = std::fs::metadata(&fname)
+        .map(|m| {
+            use std::os::windows::fs::MetadataExt;
+            m.last_write_time() | 1
+        })
+        .unwrap_or(0);
+    let mut g = EXCL.lock().unwrap();
+    if g.0 == stamp {
+        return false;
+    }
+    g.0 = stamp;
+    g.1.clear();
+    if let Ok(b) = std::fs::read(&fname) {
+        let t = String::from_utf8_lossy(&b).into_owned();
+        for l in t.lines() {
+            let l = l.trim().trim_start_matches('\u{feff}').trim_matches('"').trim_end_matches('\\').trim();
+            if l.len() < 2 || l.starts_with('#') {
+                continue;
+            }
+            g.1.push(lower(l));
+        }
+    }
+    HAS_EXCL.store(!g.1.is_empty(), Ordering::Relaxed);
+    log!("índice: {} pasta(s) fora do índice (spotlight-excluir.txt)", g.1.len());
+    true
+}
+fn excluded(full: &str) -> bool {
+    if !HAS_EXCL.load(Ordering::Relaxed) {
+        return false;
+    }
+    let p = lower(full);
+    let g = EXCL.lock().unwrap();
+    g.1.iter().any(|e| p.starts_with(e.as_str()) && (p.len() == e.len() || p.as_bytes()[e.len()] == b'\\'))
+}
+/// memória do índice e as pastas do primeiro nível com mais itens (para escolher o que pôr no spotlight-excluir.txt)
+fn stats(ix: &Index) {
+    let n = ix.nodes.len();
+    let mut top = vec![ROOT; n];
+    let mut count: HashMap<u32, u32> = HashMap::new();
+    for i in 0..n {
+        let p = ix.nodes[i].parent;
+        if p == ROOT || ix.nodes[i].len == 0 {
+            continue;
+        }
+        let p = (p & !LOCAL) as usize;
+        if p >= i {
+            continue;
+        }
+        top[i] = if ix.nodes[p].parent == ROOT { i as u32 } else { top[p] };
+        if top[i] != ROOT {
+            *count.entry(top[i]).or_default() += 1;
+        }
+    }
+    let mut v: Vec<(u32, u32)> = count.into_iter().collect();
+    v.sort_by(|a, b| b.1.cmp(&a.1));
+    let lista: String = v.iter().take(12).map(|(id, c)| format!("\n    {} {c}", path_of(ix, *id))).collect();
+    let mb = (n * std::mem::size_of::<Node>() + ix.names.len() * 2) as f64 / (1024.0 * 1024.0);
+    log!("índice: {n} itens, {mb:.0} MB na memória; pastas com mais itens:{lista}");
 }
 fn path_join(p: &str, n: &[u16]) -> String {
     format!("{p}\\{}", String::from_utf16_lossy(n))
@@ -240,6 +316,7 @@ fn load(ix: &mut Index) -> bool {
     f.read_exact(nb).is_ok() && f.read_exact(sb).is_ok()
 }
 fn rebuild() {
+    load_exclusions();
     let t0 = unsafe { GetTickCount() };
     let mut ix = Index { nodes: Vec::with_capacity(200_000), names: Vec::new() };
     let mut per_root = String::new();
@@ -251,6 +328,7 @@ fn rebuild() {
     let n = ix.nodes.len();
     ix.nodes.shrink_to_fit(); // sem a folga do crescimento
     ix.names.shrink_to_fit();
+    stats(&ix);
     save(&ix);
     ULTIMA_COMPLETA.store(agora_ft(), Ordering::Relaxed);
     *IDX.write().unwrap() = ix;
@@ -557,7 +635,7 @@ fn watcher() {
                     let rel = String::from_utf16_lossy(unsafe { std::slice::from_raw_parts(fi.FileName.as_ptr(), nlen) });
                     let full_path = format!("{}{}{rel}", w_.base, if w_.base.ends_with('\\') { "" } else { "\\" });
                     let from_root = if full_path.len() > w_.root.len() + 1 { full_path[w_.root.len() + 1..].to_string() } else { String::new() };
-                    if !from_root.is_empty() && relevant(&from_root, w_.profile) {
+                    if !from_root.is_empty() && relevant(&from_root, w_.profile) && !excluded(&full_path) {
                         let mut parent = full_path[..full_path.rfind('\\').unwrap_or(0)].to_string();
                         if parent.len() <= w_.root.len() {
                             parent = w_.root.clone(); // mudou direto na raiz ("C:")
@@ -578,6 +656,12 @@ fn watcher() {
         }
         let (now, d) = unsafe { (GetTickCount(), GetLogicalDrives()) };
         let drives_changed = d != drives;
+        if load_exclusions() {
+            // a lista mudou: refaz sem (ou com) as pastas
+            full = true;
+            last_build = now.wrapping_sub(120_001);
+            last_change = now.wrapping_sub(3_001);
+        }
         let calm = now.wrapping_sub(last_change) > 3000;
         // modo jogo: as pastas ficam anotadas em `pending` e entram quando o jogo fechar
         if jogo::ativo() && !drives_changed {
@@ -639,6 +723,7 @@ pub fn start() {
             *IDX.write().unwrap() = ix;
             READY.store(true, Ordering::Relaxed);
             log!("índice: {n} itens lidos do disco");
+            stats(&IDX.read().unwrap());
             // com o índice salvo a busca já funciona: a varredura nova espera o login assentar
             let t = if unsafe { GetTickCount64() } < 10 * 60 * 1000 { 4 * 60 } else { 30 };
             std::thread::sleep(std::time::Duration::from_secs(t));
@@ -659,6 +744,7 @@ pub fn start() {
             }
         }
         if recente {
+            load_exclusions();
             log!("índice: gravado há pouco (o Shell só reiniciou): sem a varredura completa");
         } else {
             while jogo::ativo() {
