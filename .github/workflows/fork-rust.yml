@@ -16,6 +16,16 @@ jobs:
         shell: pwsh
         run: rustup target add i686-pc-windows-msvc
 
+      - name: Stub test tools missing from the published source
+        shell: pwsh
+        run: |
+          $d = 'rust-teste\ferramentas\src\bin'
+          New-Item -ItemType Directory -Force $d | Out-Null
+          foreach ($n in 'bandeja_teste','dialogo_teste','menu_teste','perfil','svg2png') {
+            $f = Join-Path $d "$n.rs"
+            if (-not (Test-Path $f)) { Set-Content $f 'fn main() {}' }
+          }
+
       - name: Build
         shell: pwsh
         run: powershell -NoProfile -ExecutionPolicy Bypass -File rust-teste\build-rust.ps1 -Unica
