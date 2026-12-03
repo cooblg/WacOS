@@ -253,3 +253,6 @@
 { L"Esc cancela", L"Esc để hủy" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"Nhấp vào một phím tắt rồi nhấn các phím mới (Esc để hủy). Phím tắt đã chọn được ưu tiên hơn phím tắt có sẵn của WacOS và ứng dụng." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Hiện thanh khi Dock bị ẩn" },
+{ L"Temperatura da CPU", L"Nhiệt độ CPU" },
+{ L"Temperatura da GPU", L"Nhiệt độ GPU" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Nhiệt độ: GPU lấy từ trình điều khiển NVIDIA. CPU lấy từ LibreHardwareMonitor hoặc OpenHardwareMonitor nếu đang chạy; nếu không, từ vùng nhiệt của Windows, không phải bo mạch chủ nào cũng cung cấp." },

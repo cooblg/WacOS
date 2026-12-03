@@ -454,3 +454,6 @@
 { L"Esc cancela", L"按 Esc 取消" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"点击一个快捷键并按下新的按键（按 Esc 取消）。所选快捷键优先于 WacOS 和应用的内置快捷键。" },
 { L"Mostrar barra quando o Dock estiver oculto", L"程序坞隐藏时显示横条" },
+{ L"Temperatura da CPU", L"CPU 温度" },
+{ L"Temperatura da GPU", L"GPU 温度" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"温度：GPU 温度来自 NVIDIA 驱动。CPU 温度在 LibreHardwareMonitor 或 OpenHardwareMonitor 运行时从中读取；否则来自 Windows 热区，并非所有主板都会提供。" },

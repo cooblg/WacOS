@@ -289,3 +289,6 @@
 { L"Esc cancela", L"Esc 키로 취소" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"단축키를 클릭하고 새 키를 누르세요(Esc 키로 취소). 선택한 단축키는 WacOS와 앱의 기본 단축키보다 우선합니다." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Dock이 가려져 있을 때 막대 표시" },
+{ L"Temperatura da CPU", L"CPU 온도" },
+{ L"Temperatura da GPU", L"GPU 온도" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"온도: GPU는 NVIDIA 드라이버에서 읽습니다. CPU는 LibreHardwareMonitor 또는 OpenHardwareMonitor가 실행 중이면 그 값을, 없으면 Windows 열 영역 값을 사용하며, 모든 메인보드가 이 값을 제공하지는 않습니다." },

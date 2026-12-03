@@ -289,3 +289,6 @@
 { L"Esc cancela", L"Esc — отмена" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"Нажмите на сочетание и нажмите новые клавиши (Esc — отмена). Выбранное сочетание важнее встроенных сочетаний WacOS и приложений." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Показывать полосу, когда Dock скрыт" },
+{ L"Temperatura da CPU", L"Температура ЦП" },
+{ L"Temperatura da GPU", L"Температура ГП" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Температура: данные ГП берутся из драйвера NVIDIA. Данные ЦП — из LibreHardwareMonitor или OpenHardwareMonitor, если он запущен; без них — из тепловых зон Windows, которые сообщает не каждая материнская плата." },
