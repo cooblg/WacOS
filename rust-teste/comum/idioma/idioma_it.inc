@@ -289,3 +289,6 @@
 { L"Esc cancela", L"Esc annulla" },
 { L"Clique num atalho e aperte as teclas novas (Esc cancela). O atalho escolhido vale antes dos atalhos fixos do WacOS e dos apps.", L"Fai clic su una scorciatoia e premi i nuovi tasti (Esc annulla). La scorciatoia scelta ha la precedenza su quelle di WacOS e delle app." },
 { L"Mostrar barra quando o Dock estiver oculto", L"Mostra una barra quando il Dock è nascosto" },
+{ L"Temperatura da CPU", L"Temperatura della CPU" },
+{ L"Temperatura da GPU", L"Temperatura della GPU" },
+{ L"Temperatura: a da GPU vem do driver da NVIDIA. A da CPU vem do LibreHardwareMonitor ou do OpenHardwareMonitor, se estiver aberto; sem eles, das zonas térmicas do Windows, que nem toda placa-mãe informa.", L"Temperatura: quella della GPU arriva dal driver NVIDIA. Quella della CPU arriva da LibreHardwareMonitor o OpenHardwareMonitor se è aperto; altrimenti dalle zone termiche di Windows, che non tutte le schede madri forniscono." },
