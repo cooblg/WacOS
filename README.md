@@ -6,6 +6,22 @@
 
 **macOS on top of Windows 11: menu bar, Dock, Finder, Spotlight, Control Center and Liquid Glass, in native Rust.**
 
+> [!NOTE]
+> **About this fork.** The original repository, `renzyxx/WacOS`, and its author's account are no longer on GitHub
+> (December 2026). This fork keeps the Rust source of **build-66**, the last published state, plus the changes I had
+> sent as pull requests there:
+>
+> - Bluetooth: connect or disconnect a paired audio device from System Settings (Connect/Disconnect button), Control
+>   Center and the menu bar Bluetooth menu
+> - Menu bar: CPU and GPU temperature in System Usage (off by default)
+> - Spotlight Apps: app icons preloaded before the first open
+> - Spotlight index: folder exclusion list (`%APPDATA%\Shell\spotlight-excluir.txt`) and memory stats in the log
+> - Launchpad: no app scan at Shell start on Tahoe
+>
+> Every push to `main` is built by GitHub Actions (`fork-rust.yml`; artifact **WacOS-Rust-bin**: the program files,
+> to put over an existing build-66 install). WacOS is the work of renzyxx; see [LICENSE](LICENSE).
+
+
 [![Stars](https://img.shields.io/github/stars/renzyxx/WacOS?style=flat&logo=github&label=Stars)](https://github.com/renzyxx/WacOS/stargazers)
 [![Forks](https://img.shields.io/github/forks/renzyxx/WacOS?style=flat&logo=github&label=Forks)](https://github.com/renzyxx/WacOS/network/members)
 [![Downloads](https://img.shields.io/github/downloads/renzyxx/WacOS/total?style=flat&label=Downloads&color=brightgreen)](https://github.com/renzyxx/WacOS/releases)

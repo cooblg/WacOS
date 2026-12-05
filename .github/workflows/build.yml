@@ -4,8 +4,7 @@
 name: build
 
 on:
-  push:
-    branches: [main]
+  # fork: the frozen C++ build only runs by hand; fork-rust.yml builds every push
   workflow_dispatch:
 
 jobs:

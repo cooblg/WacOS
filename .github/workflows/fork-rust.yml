@@ -3,7 +3,7 @@ name: fork-rust
 
 on:
   push:
-    branches: ["fork-build*"]
+    branches: [main, "fork-build*"]
   workflow_dispatch:
 
 jobs:
