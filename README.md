@@ -7,9 +7,9 @@
 **macOS on top of Windows 11: menu bar, Dock, Finder, Spotlight, Control Center and Liquid Glass, in native Rust.**
 
 > [!NOTE]
-> **About this fork.** The original repository, `renzyxx/WacOS`, and its author's account are no longer on GitHub
-> (December 2026). This fork keeps the Rust source of **build-66**, the last published state, plus the changes I had
-> sent as pull requests there:
+> **About this fork.** WacOS moved to GitLab on 2026-12-04: the official project is now
+> **[gitlab.com/renzyx/WacOS](https://gitlab.com/renzyx/WacOS)** (the GitHub repository `renzyxx/WacOS` is gone). This
+> fork keeps the Rust source of **build-66**, the last GitHub state, plus the changes I had sent as pull requests there:
 >
 > - Bluetooth: connect or disconnect a paired audio device from System Settings (Connect/Disconnect button), Control
 >   Center and the menu bar Bluetooth menu
