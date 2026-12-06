@@ -203,6 +203,16 @@ fn load_exclusions() -> bool {
     log!("índice: {} pasta(s) fora do índice (spotlight-excluir.txt)", g.1.len());
     true
 }
+/// a lista de exclusão usada no índice gravado ({file}.excl): se o arquivo mudou com o Shell fechado, a abertura refaz
+fn excl_cur() -> u64 {
+    EXCL.lock().unwrap().0
+}
+fn excl_saved() -> u64 {
+    std::fs::read(format!("{}.excl", file())).ok().and_then(|b| b.get(0..8).and_then(|x| x.try_into().ok()).map(u64::from_le_bytes)).unwrap_or(0)
+}
+fn excl_mark() {
+    let _ = std::fs::write(format!("{}.excl", file()), excl_cur().to_le_bytes());
+}
 fn excluded(full: &str) -> bool {
     if !HAS_EXCL.load(Ordering::Relaxed) {
         return false;
@@ -330,6 +340,7 @@ fn rebuild() {
     ix.names.shrink_to_fit();
     stats(&ix);
     save(&ix);
+    excl_mark();
     ULTIMA_COMPLETA.store(agora_ft(), Ordering::Relaxed);
     *IDX.write().unwrap() = ix;
     DEAD.store(0, Ordering::Relaxed);
@@ -609,6 +620,8 @@ fn watcher() {
     let mut pending: BTreeSet<String> = BTreeSet::new(); // pastas que mudaram (caminho completo)
     let (mut full, mut unsaved) = (false, false);
     let mut vivo_at = 0u32;
+    let mut last_check = 0u32;
+    let mut forcar = false; // a lista de exclusão mudou: refaz já, sem esperar o disco ficar quieto
     loop {
         let now0 = unsafe { GetTickCount() };
         if vivo_at == 0 || now0.wrapping_sub(vivo_at) > 60000 {
@@ -652,22 +665,26 @@ fn watcher() {
             if !arm(w_) {
                 full = true;
             }
-            continue;
+            // com o disco sempre ocupado sempre chega aviso antes dos 2 s: a manutenção abaixo roda a cada 2 s mesmo assim
+            if unsafe { GetTickCount() }.wrapping_sub(last_check) < 2000 {
+                continue;
+            }
         }
         let (now, d) = unsafe { (GetTickCount(), GetLogicalDrives()) };
+        last_check = now;
         let drives_changed = d != drives;
         if load_exclusions() {
             // a lista mudou: refaz sem (ou com) as pastas
             full = true;
-            last_build = now.wrapping_sub(120_001);
-            last_change = now.wrapping_sub(3_001);
+            forcar = true;
         }
         let calm = now.wrapping_sub(last_change) > 3000;
         // modo jogo: as pastas ficam anotadas em `pending` e entram quando o jogo fechar
-        if jogo::ativo() && !drives_changed {
+        if jogo::ativo() && !drives_changed && !forcar {
             continue;
         }
-        if drives_changed || (full && calm && now.wrapping_sub(last_build) > 120000) || (!full && !pending.is_empty() && calm) {
+        if drives_changed || forcar || (full && calm && now.wrapping_sub(last_build) > 120000) || (!full && !pending.is_empty() && calm) {
+            forcar = false;
             unsafe {
                 let _ = SetThreadPriority(GetCurrentThread(), THREAD_MODE_BACKGROUND_BEGIN); // CPU e disco em prioridade de fundo
             }
@@ -745,6 +762,12 @@ pub fn start() {
         }
         if recente {
             load_exclusions();
+            if excl_cur() != excl_saved() {
+                log!("índice: a lista de pastas fora do índice mudou: varredura completa");
+                recente = false;
+            }
+        }
+        if recente {
             log!("índice: gravado há pouco (o Shell só reiniciou): sem a varredura completa");
         } else {
             while jogo::ativo() {
